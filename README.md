@@ -39,7 +39,7 @@ SDL comes from the `anubinx` branch of [anubis/SDL](https://anubinx.dev/anubis/S
 
 ## How to release
 
-Push a tag named after the version, such as `2026.1210.0`. The "Deploy" (`.forgejo/workflows/deploy.yml`) workflow packs `Anubinx.SDL3-CS` at that version and publishes it to nuget.org.
+Push a tag named after the version, such as `2026.1210.0`. The forge mirrors it to GitHub, where the "Deploy" (`.github/workflows/deploy.yml`) workflow packs `Anubinx.SDL3-CS` at that version and publishes it to nuget.org through Trusted Publishing.
 
 ## License
 
