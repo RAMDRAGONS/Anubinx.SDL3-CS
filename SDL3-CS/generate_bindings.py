@@ -178,8 +178,16 @@ headers = [
 ]
 
 
+def is_checked_out(header: Header):
+    return (repository_root / header.folder).is_dir()
+
+
 def prepare_sdl_source():
     for lib in SDL_libs:
+        # Satellite libraries are optional submodules.
+        if not (repository_root / SDL_lib_root / lib).is_dir():
+            continue
+
         subprocess.run([
             "git",
             "reset",
@@ -411,6 +419,10 @@ def main():
 
     for header in headers:
         if should_skip(solo_headers, header):
+            continue
+
+        if not is_checked_out(header):
+            print(f"Skipping {header}, its library is not checked out")
             continue
 
         output_file = run_clangsharp(base_command, header)
