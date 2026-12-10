@@ -1,6 +1,7 @@
 [submodule "SDL"]
 	path = External/SDL
-	url = https://github.com/libsdl-org/SDL
+	url = https://anubinx.dev/anubis/SDL.git
+	branch = anubinx
 #[submodule "SDL_image"]
 #	path = External/SDL_image
 #	url = https://github.com/libsdl-org/SDL_image.git
