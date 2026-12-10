@@ -14,13 +14,13 @@
     <Authors>ppy Pty Ltd</Authors>
     <Company>ppy Pty Ltd</Company>
     <Copyright>Copyright (c) 2024 ppy Pty Ltd</Copyright>
-    <Product>Ryujinx.SDL3_image-CS</Product>
-    <PackageId>Ryujinx.SDL3_image-CS</PackageId>
+    <Product>Anubinx.SDL3_image-CS</Product>
+    <PackageId>Anubinx.SDL3_image-CS</PackageId>
     <PackageReleaseNotes>Automated release.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/Kenji-NX/SDL3-CS</PackageProjectUrl>
+    <PackageProjectUrl>https://anubinx.dev/anubis/SDL3-CS</PackageProjectUrl>
     <PackageReadmeFile>README_nuget.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/Kenji-NX/SDL3-CS</RepositoryUrl>
+    <RepositoryUrl>https://anubinx.dev/anubis/SDL3-CS</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>
