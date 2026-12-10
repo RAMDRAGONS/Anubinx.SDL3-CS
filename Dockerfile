@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
 RUN apt-get update && \
-    apt-get install -y dotnet-sdk-8.0 python3 git build-essential
+    apt-get install -y dotnet-sdk-10.0 python3 git build-essential
 
 WORKDIR /tmp
 COPY .config/dotnet-tools.json .config/dotnet-tools.json

@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "clangsharppinvokegenerator": {
-      "version": "17.0.1",
+      "version": "22.1.8",
       "commands": [
         "ClangSharpPInvokeGenerator"
       ]
