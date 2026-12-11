@@ -54,7 +54,8 @@ jobs:
 
   build-only-ios:
     name: Build only (iOS)
-    runs-on: macos-15
+    # Apple Silicon runners queue the longest.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       CI_DONT_TARGET_ANDROID: 1

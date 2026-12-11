@@ -23,9 +23,6 @@ jobs:
           #- { name: linux-x86,   os: ubuntu-24.04,     flags: -GNinja -DCMAKE_C_FLAGS=-m32 -DCMAKE_CXX_FLAGS=-m32 -DWAVPACK_ENABLE_ASM=OFF, target_apt_arch: ":i386" }
           - { name: linux-arm64, os: ubuntu-24.04-arm, flags: -GNinja -DCMAKE_C_FLAGS=-fno-asynchronous-unwind-tables, target_apt_arch: ":arm64", container: "arm64v8/ubuntu:22.04" }
           #- { name: linux-arm,   os: ubuntu-24.04-arm, flags: -GNinja -DCMAKE_C_FLAGS=-mfpu=neon -DCMAKE_CXX_FLAGS=-mfpu=neon, target_apt_arch: ":armhf", container: "arm32v7/ubuntu:22.04" }
-          - { name: osx-x64,     os: macos-latest,     flags: -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.14 }
-          # NOTE: macOS 11.0 is the first released supported by Apple Silicon.
-          - { name: osx-arm64,   os: macos-latest,     flags: -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 }
           - { name: android-arm64, os: ubuntu-24.04,  flags: -GNinja, abi: arm64-v8a }
           #- { name: android-arm,   os: ubuntu-24.04,  flags: -GNinja, abi: armeabi-v7a }
           #- { name: android-x64,   os: ubuntu-24.04,  flags: -GNinja, abi: x86_64 }
@@ -104,9 +101,11 @@ jobs:
           path: native-${{ matrix.platform.name }}.tar
           if-no-files-found: error
 
-  build-ios:
-    name: ios
-    runs-on: macos-15
+  # Hosted macOS runners are scarce, so every Apple platform shares one job, on Intel because Apple Silicon
+  # runners queue the longest. macOS 15 keeps Xcode 16.4, which the .NET 8 iOS workload needs.
+  build-apple:
+    name: apple
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
         with:
@@ -116,6 +115,23 @@ jobs:
       # https://github.com/actions/runner-images/issues/12758
       - name: Use Xcode 16.4
         run: sudo xcode-select -switch /Applications/Xcode_16.4.app
+
+      - name: Build (macOS x64)
+        shell: bash
+        env:
+          NAME: osx-x64
+          RUNNER_OS: ${{ runner.os }}
+          FLAGS: -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=10.14
+        run: ./External/build.sh
+
+      # NOTE: macOS 11.0 is the first released supported by Apple Silicon.
+      - name: Build (macOS arm64)
+        shell: bash
+        env:
+          NAME: osx-arm64
+          RUNNER_OS: ${{ runner.os }}
+          FLAGS: -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+        run: ./External/build.sh
 
       - name: Build (iOS)
         run: |
@@ -144,14 +160,17 @@ jobs:
             cp "${build_dir}/Info.plist" "${output_dir}/Info.plist"
           done
 
-      - name: Compress native directory
-        run: tar -cvf native-ios.tar native/ios
+      - name: Compress native directories
+        run: |
+          tar -cvf native-osx-x64.tar native/osx-x64
+          tar -cvf native-osx-arm64.tar native/osx-arm64
+          tar -cvf native-ios.tar native/ios
 
       - name: Upload native artifact
         uses: actions/upload-artifact@v7
         with:
-          name: native-ios
-          path: native-ios.tar
+          name: native-apple
+          path: native-*.tar
           if-no-files-found: error
 
   build-android-jar:
@@ -201,7 +220,7 @@ jobs:
   make-pr:
     name: Submit pull request
     runs-on: ubuntu-latest
-    needs: [ build, build-ios, build-android-jar ]
+    needs: [ build, build-apple, build-android-jar ]
     env:
       FORGEJO_SERVER: https://anubinx.dev
       FORGEJO_REPO: anubis/SDL3-CS
