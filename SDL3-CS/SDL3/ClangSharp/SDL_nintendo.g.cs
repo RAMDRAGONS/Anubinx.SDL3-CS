@@ -28,6 +28,13 @@ using System.Runtime.CompilerServices;
 
 namespace SDL
 {
+    public enum SDL_NintendoVibrationStop
+    {
+        SDL_NINTENDO_VIBRATION_STOP_NONE,
+        SDL_NINTENDO_VIBRATION_STOP_HIGH_TEMPERATURE,
+        SDL_NINTENDO_VIBRATION_STOP_LOW_BATTERY,
+    }
+
     public partial struct SDL_NintendoIMUCalibration
     {
         [NativeTypeName("Sint16[3]")]
@@ -148,5 +155,8 @@ namespace SDL
 
         [NativeTypeName("#define SDL_PROP_JOYSTICK_NINTENDO_IMU_CALIBRATION_POINTER \"SDL.joystick.nintendo.imu_calibration\"")]
         public static ReadOnlySpan<byte> SDL_PROP_JOYSTICK_NINTENDO_IMU_CALIBRATION_POINTER => "SDL.joystick.nintendo.imu_calibration"u8;
+
+        [NativeTypeName("#define SDL_PROP_JOYSTICK_NINTENDO_VIBRATION_STOP_NUMBER \"SDL.joystick.nintendo.vibration_stop\"")]
+        public static ReadOnlySpan<byte> SDL_PROP_JOYSTICK_NINTENDO_VIBRATION_STOP_NUMBER => "SDL.joystick.nintendo.vibration_stop"u8;
     }
 }
