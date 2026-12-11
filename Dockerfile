@@ -16,10 +16,14 @@ RUN dotnet tool restore && \
     dotnet restore --ucr SDL3-CS/SDL3-CS.csproj
 
 WORKDIR /
+# The generator tool needs a newer SDK than the repository's global.json allows,
+# so it runs from /tmp, where the tool manifest is restored and no global.json applies.
 RUN echo '#!/bin/bash' >> entrypoint.sh && \
     echo 'export LD_LIBRARY_PATH="$(echo ~/.nuget/packages/libclang.runtime.*/*/runtimes/*/native):$(echo ~/.nuget/packages/libclangsharp.runtime.*/*/runtimes/*/native):${LD_LIBRARY_PATH:-}"' >> entrypoint.sh && \
     echo 'export CPLUS_INCLUDE_PATH="$(echo /usr/lib/gcc/*/*/include):/usr/include:${CPLUS_INCLUDE_PATH:-}"' >> entrypoint.sh && \
-    echo 'python3 SDL3-CS/generate_bindings.py "$@"' >> entrypoint.sh && \
+    echo 'script="$PWD/SDL3-CS/generate_bindings.py"' >> entrypoint.sh && \
+    echo 'cd /tmp' >> entrypoint.sh && \
+    echo 'python3 "$script" "$@"' >> entrypoint.sh && \
     chmod +x entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
